@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Valima Ceremony Invitation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Nastaliq+Urdu:wght@400;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Great+Vibes&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/lz-string/1.5.0/lz-string.min.js"></script>
+<style>
+  :root{
+    --cream:#FBF5E9; --cream-2:#F3EAD6; --gold:#B8935A; --gold-dark:#8C6A38;
+    --ink:#3B3226; --ink-soft:#6B5D48; --line:#D9C6A0; --shadow:0 10px 30px rgba(140,106,56,.18);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{background:linear-gradient(180deg,var(--cream),var(--cream-2)); font-family:'Playfair Display',serif; color:var(--ink); min-height:100vh; overflow-x:hidden;}
+  [dir-ur]{font-family:'Noto Nastaliq Urdu','Amiri',serif; direction:rtl; line-height:2.1;}
+  [dir-ar]{font-family:'Amiri',serif; direction:rtl; line-height:2;}
+  .t-en,.t-ur,.t-ar{display:none;}
+  body.lang-en .t-en{display:block;} body.lang-en .t-en.inline{display:inline;}
+  body.lang-ur .t-ur{display:block;} body.lang-ur .t-ur.inline{display:inline;}
+  body.lang-ar .t-ar{display:block;} body.lang-ar .t-ar.inline{display:inline;}
+
+  .topbar{position:fixed; top:0; left:0; right:0; z-index:50; display:flex; justify-content:center; align-items:center; padding:10px 14px; background:rgba(251,245,233,.92); backdrop-filter:blur(6px); border-bottom:1px solid var(--line);}
+  .lang-group{display:flex; gap:6px; background:#fff; border:1px solid var(--line); border-radius:999px; padding:4px;}
+  .lang-btn{border:none; background:transparent; color:var(--gold-dark); padding:6px 12px; border-radius:999px; font-size:12px; cursor:pointer; font-family:'Playfair Display',serif; font-weight:600;}
+  .lang-btn.active{background:var(--gold); color:#fff;}
+
+  #cover{position:fixed; inset:0; z-index:40; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:70px 22px 30px; background:radial-gradient(circle at 50% 25%, var(--cream) 0%, var(--cream-2) 100%); transition:opacity .8s ease, visibility .8s ease; overflow-y:auto;}
+  #cover.hidden{opacity:0; visibility:hidden; pointer-events:none;}
+  .cover-card{max-width:420px; width:100%; background:#fffdf8; border:1px solid var(--line); border-radius:34px 34px 20px 20px; padding:34px 20px 26px; box-shadow:var(--shadow);}
+  .bismillah{font-family:'Amiri',serif; color:var(--gold-dark); font-size:1.6rem; margin-bottom:8px;}
+  .cover-title{font-size:1.7rem; font-weight:700; color:var(--ink); letter-spacing:.03em; text-transform:uppercase; margin:6px 0;}
+  .cover-title.t-ur{font-family:'Noto Nastaliq Urdu',serif; font-size:1.9rem; text-transform:none;}
+  .cover-title.t-ar{font-family:'Amiri',serif; font-size:1.7rem; text-transform:none;}
+  .cover-sub{color:var(--ink-soft); font-size:.72rem; letter-spacing:.16em; text-transform:uppercase; margin-bottom:26px;}
+  .cover-sub.t-ur{font-family:'Noto Nastaliq Urdu',serif; font-size:.95rem; letter-spacing:0; text-transform:none;}
+  .cover-sub.t-ar{font-family:'Amiri',serif; font-size:.95rem; letter-spacing:0; text-transform:none;}
+  .seal{width:110px;height:110px;border-radius:50%; background:radial-gradient(circle at 35% 30%, #E7C687, var(--gold) 55%, var(--gold-dark) 100%); box-shadow:var(--shadow), inset 0 0 0 2px rgba(255,255,255,.35); display:flex;align-items:center;justify-content:center; cursor:pointer; border:none; margin:0 auto; animation:pulse 2.4s ease-in-out infinite;}
+  .seal svg{width:30px;height:30px;fill:#fff;}
+  @keyframes pulse{0%,100%{transform:scale(1);} 50%{transform:scale(1.06);}}
+  .cover-divider{width:60px;height:2px;margin:26px auto 18px; background:linear-gradient(90deg,transparent,var(--gold),transparent);}
+  .preview-couples{display:flex; justify-content:space-between; gap:10px; text-align:center;}
+  .preview-couples .p{flex:1; font-size:.85rem;}
+  .preview-couples .nm{font-weight:700; font-size:.92rem;}
+  .preview-couples .with{color:var(--ink-soft); font-size:.7rem; letter-spacing:.1em; margin:2px 0;}
+  .date-pill{margin:22px auto 0; display:inline-block; background:var(--cream-2); border:1px solid var(--line); border-radius:14px; padding:10px 22px;}
+  .date-pill .dow{font-size:.68rem; letter-spacing:.14em; color:var(--ink-soft); text-transform:uppercase;}
+  .date-pill .dd{font-weight:700; color:var(--gold-dark); font-size:1rem;}
+
+  #invitation{max-width:520px; margin:0 auto; padding:70px 18px 100px; display:none;}
+  #invitation.show{display:block;}
+  .card{background:#fffdf8; border:1px solid var(--line); border-radius:22px; padding:32px 22px 28px; box-shadow:var(--shadow); margin-bottom:18px; animation:riseIn .7s ease both;}
+  @keyframes riseIn{from{opacity:0; transform:translateY(20px);} to{opacity:1; transform:translateY(0);}}
+  .divider{width:70px;height:3px;margin:20px auto;border-radius:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent);}
+  .center{text-align:center;}
+  .dua{color:var(--ink-soft); font-size:.9rem; margin:14px 0; line-height:1.7;}
+  .dua.t-ur{font-size:1.1rem;} .dua.t-ar{font-size:1.05rem;}
+  .biz{font-size:.78rem; font-weight:600; color:var(--ink); margin-top:6px;}
+  .invite-line{color:var(--ink-soft); font-size:.85rem; margin:18px 0 22px; line-height:1.7;}
+  .invite-line.t-ur{font-size:1.1rem;} .invite-line.t-ar{font-size:1.05rem;}
+  .invite-line b{color:var(--ink); display:block; margin-top:4px; font-size:.92rem;}
+  .invite-line b.t-ur{font-size:1.15rem;} .invite-line b.t-ar{font-size:1.1rem;}
+
+  .couple-block{margin:22px 0;}
+  .person .name{font-family:'Great Vibes',cursive; font-size:2.1rem; color:var(--gold-dark); margin:0;}
+  .person .name.t-ur{font-family:'Noto Nastaliq Urdu',serif; font-size:1.6rem;}
+  .person .name.t-ar{font-family:'Amiri',serif; font-size:1.5rem; font-weight:700;}
+  .person .role{font-size:.8rem; color:var(--ink); font-weight:600; margin:4px 0 1px;}
+  .person .sub{font-size:.76rem; color:var(--ink-soft); font-style:italic;}
+  .person .lineage{font-size:.78rem; color:var(--ink-soft); margin-top:8px; line-height:1.6;}
+  .with-word{color:var(--ink-soft); font-size:.78rem; letter-spacing:.15em; margin:6px 0; font-style:italic;}
+  .couple-sep{width:40px;height:2px;margin:24px auto;background:var(--line);}
+
+  .event-title{font-size:1.05rem; font-weight:700; letter-spacing:.06em; color:var(--gold-dark); text-transform:uppercase; margin:6px 0;}
+  .event-title.t-ur{font-family:'Noto Nastaliq Urdu',serif; font-size:1.5rem; text-transform:none; letter-spacing:0;}
+  .event-title.t-ar{font-family:'Amiri',serif; font-size:1.3rem; text-transform:none; letter-spacing:0;}
+  .date-block{font-size:.9rem; color:var(--ink); line-height:1.9; margin:8px 0 4px;}
+  .date-block.t-ur,.date-block.t-ar{font-size:1.05rem;}
+  .date-block .hijri{color:var(--ink-soft); font-size:.82rem;}
+
+  .eyebrow{font-size:.72rem; letter-spacing:.18em; text-transform:uppercase; color:var(--gold-dark); font-weight:700; margin:18px 0 4px;}
+  .eyebrow.t-ur{font-family:'Noto Nastaliq Urdu',serif; font-size:.95rem; text-transform:none; letter-spacing:0;}
+  .eyebrow.t-ar{font-family:'Amiri',serif; font-size:.9rem; text-transform:none; letter-spacing:0;}
+  .venue-name{font-weight:700; font-size:1.02rem; color:var(--ink); margin:4px 0 2px;}
+  .venue-addr{font-size:.84rem; color:var(--ink-soft);}
+  .maps-link{display:inline-flex; align-items:center; gap:5px; font-size:.78rem; color:var(--gold-dark); text-decoration:none; border:1px solid var(--gold); padding:6px 12px; border-radius:999px; margin-top:10px;}
+
+  .map-wrap{margin-top:14px;border-radius:14px;overflow:hidden;border:1px solid var(--line); box-shadow:0 4px 14px rgba(140,106,56,.15);}
+  .map-wrap iframe{width:100%; height:220px; border:0; display:block;}
+  .map-placeholder{padding:24px 16px; text-align:center; color:var(--ink-soft); font-size:.8rem; background:var(--cream-2);}
+
+  .countdown-title{font-size:1rem; letter-spacing:.14em; text-transform:uppercase; color:var(--gold-dark); font-weight:700; margin-bottom:16px;}
+  .countdown-title.t-ur{font-family:'Noto Nastaliq Urdu',serif; font-size:1.4rem; text-transform:none; letter-spacing:0;}
+  .countdown-title.t-ar{font-family:'Amiri',serif; font-size:1.2rem; text-transform:none; letter-spacing:0;}
+  .countdown{display:grid; grid-template-columns:repeat(2,1fr); gap:12px;}
+  .countdown .box{background:var(--cream-2); border:1px solid var(--line); border-radius:14px; padding:16px 4px;}
+  .countdown .num{font-size:1.7rem; font-weight:700; color:var(--gold-dark); font-family:'Playfair Display',serif;}
+  .countdown .lbl{font-size:.7rem; color:var(--ink-soft); margin-top:2px; letter-spacing:.08em; text-transform:uppercase;}
+  .countdown .lbl.t-ur{font-family:'Noto Nastaliq Urdu',serif; font-size:.85rem; text-transform:none;}
+  .countdown .lbl.t-ar{font-family:'Amiri',serif; font-size:.8rem; text-transform:none;}
+
+  .compliments{font-size:.8rem; color:var(--ink-soft);}
+  .compliments .who{font-weight:700; color:var(--ink); margin-top:4px;}
+
+  .close-btn{display:block; margin:22px auto 0; background:#fff; border:1px solid var(--gold); color:var(--gold-dark); padding:11px 26px; border-radius:999px; font-weight:600; font-size:.85rem; cursor:pointer;}
+
+  /* editable state */
+  .editing .edit{outline:1.5px dashed var(--gold); outline-offset:3px; border-radius:4px; cursor:text;}
+  .editing .edit:focus{outline-color:var(--gold-dark); background:rgba(184,147,90,.08);}
+
+  /* bottom music dock — hidden for guests until invitation opened */
+  .music-dock{position:fixed; left:14px; bottom:16px; z-index:55; display:flex; align-items:center; gap:10px; background:#fffdf8; border:1px solid var(--line); border-radius:999px; padding:8px 14px 8px 8px; box-shadow:var(--shadow); display:none;}
+  .music-dock.show{display:flex;}
+  .music-dock .play{width:34px;height:34px;border-radius:50%; background:var(--gold); color:#fff; border:none; font-size:14px; cursor:pointer; display:flex;align-items:center;justify-content:center;}
+  .music-dock .lbl{font-size:.72rem; font-weight:700; color:var(--ink); line-height:1.2;}
+  .music-dock .sub{font-size:.64rem; color:var(--ink-soft);}
+
+  /* owner-only floating controls */
+  .fabs{position:fixed; right:14px; bottom:16px; z-index:60; display:flex; flex-direction:column; gap:10px;}
+  body.guest-view .fabs{display:none;}
+  .fab{width:46px;height:46px;border-radius:50%;border:none; background:var(--gold); color:#fff; box-shadow:var(--shadow); font-size:18px; cursor:pointer; display:flex;align-items:center;justify-content:center;}
+  .fab.secondary{background:#fff; color:var(--gold-dark); border:1px solid var(--gold);}
+
+  #settings{position:fixed; left:0; right:0; bottom:0; z-index:70; background:#fffdf8; border-top:1px solid var(--line); border-radius:18px 18px 0 0; box-shadow:0 -10px 30px rgba(0,0,0,.15); max-height:86vh; overflow-y:auto; padding:18px 20px 26px; transform:translateY(110%); transition:transform .35s ease;}
+  #settings.open{transform:translateY(0);}
+  #settings h3{margin:18px 0 6px; font-size:1rem; color:var(--gold-dark);}
+  #settings h3:first-child{margin-top:0;}
+  #settings label{display:block; font-size:.75rem; color:var(--ink-soft); margin:12px 0 4px;}
+  #settings input, #settings textarea{width:100%; padding:9px 10px; border:1px solid var(--line); border-radius:8px; font-family:inherit; font-size:.85rem; background:var(--cream-2); color:var(--ink);}
+  #settings .check{display:flex; align-items:center; gap:8px; margin-top:14px;}
+  #settings .check input{width:auto;}
+  #settings .row-btns{display:flex; gap:10px; margin-top:16px;}
+  #settings .row-btns button{flex:1; padding:11px; border-radius:10px; border:none; font-weight:600; cursor:pointer; font-size:.85rem;}
+  #settings .save{background:var(--gold); color:#fff;}
+  #settings .reset{background:#fff; border:1px solid var(--gold)!important; color:var(--gold-dark);}
+  #settings .close-x{position:absolute; right:16px; top:14px; background:none; border:none; font-size:20px; color:var(--ink-soft); cursor:pointer;}
+  .settings-hint{font-size:.72rem; color:var(--ink-soft); margin-top:4px; line-height:1.5;}
+  .overlay{position:fixed; inset:0; background:rgba(0,0,0,.35); z-index:65; display:none;}
+  .overlay.open{display:block;}
+  .pill-btn{border:1px solid var(--gold); background:#fff; color:var(--gold-dark); padding:9px 14px; border-radius:999px; font-size:13px; cursor:pointer; font-family:inherit; font-weight:600; width:100%;}
+</style>
+</head>
+<body class="lang-en">
+
+<div class="topbar">
+  <div class="lang-group">
+    <button class="lang-btn active" id="btnEn" onclick="setLang('en')">EN</button>
+    <button class="lang-btn" id="btnUr" onclick="setLang('ur')">اردو</button>
+    <button class="lang-btn" id="btnAr" onclick="setLang('ar')">العربية</button>
+  </div>
+</div>
+
+<!-- ============ COVER ============ -->
+<div id="cover">
+  <div class="cover-card">
+    <div class="bismillah">بِسْمِ ٱللَّٰهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>
+    <div class="cover-title t-en">Valima Ceremony</div>
+    <div class="cover-title t-ur">ولیمہ کی تقریب</div>
+    <div class="cover-title t-ar">حفل الوليمة</div>
+    <div class="cover-sub t-en">Tap below to open</div>
+    <div class="cover-sub t-ur">کھولنے کے لیے نیچے دبائیں</div>
+    <div class="cover-sub t-ar">اضغط أدناه للفتح</div>
+
+    <button class="seal" onclick="openInvite()" aria-label="Open invitation">
+      <svg viewBox="0 0 24 24"><path d="M12 2l1.6 4.8L18 6l-1.6 4.8L18 15l-4.4-.8L12 19l-1.6-4.8L6 15l1.6-4.2L6 6l4.4.8L12 2z"/></svg>
+    </button>
+
+    <div class="cover-divider"></div>
+
+    <div class="preview-couples">
+      <div class="p">
+        <div class="nm edit" data-key="c1_groomName" data-en="Groom One Name" data-ur="پہلے دولہا کا نام" data-ar="اسم العريس الأول">Groom One Name</div>
+        <div class="with t-en">With</div><div class="with t-ur">کے ہمراہ</div><div class="with t-ar">مع</div>
+        <div class="nm edit" data-key="c1_brideName" data-en="Bride One Name" data-ur="پہلی دلہن کا نام" data-ar="اسم العروس الأولى">Bride One Name</div>
+      </div>
+      <div class="p" id="previewCouple2">
+        <div class="nm edit" data-key="c2_groomName" data-en="Groom Two Name" data-ur="دوسرے دولہا کا نام" data-ar="اسم العريس الثاني">Groom Two Name</div>
+        <div class="with t-en">With</div><div class="with t-ur">کے ہمراہ</div><div class="with t-ar">مع</div>
+        <div class="nm edit" data-key="c2_brideName" data-en="Bride Two Name" data-ur="دوسری دلہن کا نام" data-ar="اسم العروس الثانية">Bride Two Name</div>
+      </div>
+    </div>
+
+    <div class="date-pill">
+      <div class="dow edit" data-key="dayName" data-en="SUNDAY" data-ur="اتوار" data-ar="الأحد">SUNDAY</div>
+      <div class="dd edit" data-key="shortDate" data-en="30 AUG 2026" data-ur="30 اگست 2026" data-ar="30 أغسطس 2026">30 AUG 2026</div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ INVITATION ============ -->
+<div id="invitation">
+  <div class="card center">
+    <div class="bismillah" style="font-size:1.4rem;">بِسْمِ ٱللَّٰهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>
+    <div class="dua t-en">In the Name of Allah, The Most Merciful</div>
+    <div class="dua t-ur">اللہ کے نام سے جو نہایت مہربان، رحم فرمانے والا ہے</div>
+    <div class="dua t-ar">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+    <div class="divider"></div>
+
+    <div class="dua edit" data-key="blessingLine1"
+      data-en="Under the kind blessings of beloved parents"
+      data-ur="محترم والدین کی شفقت بھری دعاؤں کے ساتھ"
+      data-ar="برعاية ودعاء الوالدين الكريمين">Under the kind blessings of beloved parents</div>
+    <div class="dua edit" data-key="blessingLine2"
+      data-en="(Late) Mrs. &amp; Mr. Parent Name Sahab"
+      data-ur="(مرحومہ) مسز و مسٹر والد کا نام صاحب"
+      data-ar="(المرحومة) السيدة والسيد اسم الوالد">(Late) Mrs. &amp; Mr. Parent Name Sahab</div>
+    <div class="dua edit" data-key="blessingLine3"
+      data-en="Mrs. (Late) Second Parent Name &amp; Sons"
+      data-ur="مسز (مرحوم) دوسرے والد کا نام و اولاد"
+      data-ar="السيدة (المرحوم) اسم الوالد الثاني وأبناؤه">Mrs. (Late) Second Parent Name &amp; Sons</div>
+    <div class="biz edit" data-key="businessName" data-en="Family Business / Reference Name" data-ur="خاندانی کاروبار / حوالہ نام" data-ar="اسم العمل العائلي">Family Business / Reference Name</div>
+
+    <div class="invite-line">
+      <span class="t-en">Solicit your gracious presence on the auspicious occasion of</span>
+      <span class="t-ur">آپ کی پُرخلوص تشریف آوری کے طلبگار ہیں اس بابرکت موقع پر</span>
+      <span class="t-ar">يتشرفون بدعوتكم لحضور المناسبة المباركة</span>
+      <b class="edit t-en" data-key="occasionEn" data-en="Valima Ceremony of My Beloved Grand Sons" data-ur="" data-ar="">Valima Ceremony of My Beloved Grand Sons</b>
+      <b class="edit t-ur" data-key="occasionUr" data-ur="میرے پیارے پوتوں کی ولیمہ تقریب" data-en="" data-ar="">میرے پیارے پوتوں کی ولیمہ تقریب</b>
+      <b class="edit t-ar" data-key="occasionAr" data-ar="حفل وليمة أحفادي الأعزاء" data-en="" data-ur="">حفل وليمة أحفادي الأعزاء</b>
+    </div>
+
+    <!-- COUPLE 1 -->
+    <div class="couple-block">
+      <div class="person">
+        <p class="name edit" data-key="c1_groomName2" data-en="Groom One Name" data-ur="پہلے دولہا کا نام" data-ar="اسم العريس الأول">Groom One Name</p>
+        <p class="role edit" data-key="c1_groomRole" data-en="Profession / Title" data-ur="پیشہ / عہدہ" data-ar="المهنة">Profession / Title</p>
+        <p class="sub edit" data-key="c1_groomSub" data-en="(Working In City / Country)" data-ur="(شہر / ملک میں کام کرتے ہیں)" data-ar="(يعمل في المدينة / الدولة)">(Working In City / Country)</p>
+      </div>
+      <div class="with-word">
+        <span class="t-en">With</span><span class="t-ur">کے ہمراہ</span><span class="t-ar">مع</span>
+      </div>
+      <div class="person">
+        <p class="name edit" data-key="c1_brideName2" data-en="Bride One Name" data-ur="پہلی دلہن کا نام" data-ar="اسم العروس الأولى">Bride One Name</p>
+        <p class="role edit" data-key="c1_brideRole" data-en="Qualification" data-ur="تعلیمی قابلیت" data-ar="المؤهل الدراسي">Qualification</p>
+        <p class="lineage edit" data-key="c1_brideLineage" data-en="D/o. Janab Father's Name" data-ur="بنت جناب والد کا نام" data-ar="ابنة السيد والد">D/o. Janab Father's Name</p>
+        <p class="lineage edit" data-key="c1_brideLineage2" data-en="Family lineage / reference line" data-ur="خاندانی حوالہ لائن" data-ar="سطر النسب العائلي">Family lineage / reference line</p>
+      </div>
+    </div>
+
+    <div class="couple-sep" id="coupleSep"></div>
+
+    <!-- COUPLE 2 -->
+    <div class="couple-block" id="coupleBlock2">
+      <div class="person">
+        <p class="name edit" data-key="c2_groomName2" data-en="Groom Two Name" data-ur="دوسرے دولہا کا نام" data-ar="اسم العريس الثاني">Groom Two Name</p>
+        <p class="role edit" data-key="c2_groomRole" data-en="Profession / Title" data-ur="پیشہ / عہدہ" data-ar="المهنة">Profession / Title</p>
+        <p class="sub edit" data-key="c2_groomSub" data-en="(Working In City / Country)" data-ur="(شہر / ملک میں کام کرتے ہیں)" data-ar="(يعمل في المدينة / الدولة)">(Working In City / Country)</p>
+      </div>
+      <div class="with-word">
+        <span class="t-en">With</span><span class="t-ur">کے ہمراہ</span><span class="t-ar">مع</span>
+      </div>
+      <div class="person">
+        <p class="name edit" data-key="c2_brideName2" data-en="Bride Two Name" data-ur="دوسری دلہن کا نام" data-ar="اسم العروس الثانية">Bride Two Name</p>
+        <p class="role edit" data-key="c2_brideRole" data-en="Qualification" data-ur="تعلیمی قابلیت" data-ar="المؤهل الدراسي">Qualification</p>
+        <p class="lineage edit" data-key="c2_brideLineage" data-en="D/o. Janab Father's Name" data-ur="بنت جناب والد کا نام" data-ar="ابنة السيد والد">D/o. Janab Father's Name</p>
+        <p class="lineage edit" data-key="c2_brideLineage2" data-en="Family lineage / reference line" data-ur="خاندانی حوالہ لائن" data-ar="سطر النسب العائلي">Family lineage / reference line</p>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="event-title t-en">Insha Allah Valima Dinner</div>
+    <div class="event-title t-ur">ان شاء اللہ ولیمہ ڈنر</div>
+    <div class="event-title t-ar">حفل عشاء الوليمة إن شاء الله</div>
+
+    <div class="date-block">
+      <div class="edit" data-key="fullDateLine" data-en="On Sunday 30th August 2026," data-ur="اتوار، 30 اگست 2026 کو" data-ar="يوم الأحد 30 أغسطس 2026">On Sunday 30th August 2026,</div>
+      <div class="hijri edit" data-key="hijriDate" data-en="(16th Rabi-ul-Awwal 1448 Hijri)" data-ur="(16 ربیع الاول 1448 ہجری)" data-ar="(16 ربيع الأول 1448 هـ)">(16th Rabi-ul-Awwal 1448 Hijri)</div>
+      <div class="edit" data-key="timeLine" data-en="Dinner : At 8-00 pm" data-ur="ڈنر: رات 8:00 بجے" data-ar="العشاء: الساعة 8:00 مساءً">Dinner : At 8-00 pm</div>
+    </div>
+
+    <div class="eyebrow t-en">Venue</div>
+    <div class="eyebrow t-ur">مقام</div>
+    <div class="eyebrow t-ar">المكان</div>
+    <div class="venue-name edit" data-key="venueName" data-en="Vintage Palace Function Hall" data-ur="ونٹیج پیلس فنکشن ہال" data-ar="قاعة فينتج بالاس">Vintage Palace Function Hall</div>
+    <div class="venue-addr edit" data-key="venueAddr" data-en="Near Tipu Sultan College, Ring Road, Gulbarga" data-ur="ٹیپو سلطان کالج کے قریب، رنگ روڈ، گلبرگہ" data-ar="بالقرب من كلية تيبو سلطان، رينغ رود، غولبارغا">Near Tipu Sultan College, Ring Road, Gulbarga</div>
+
+    <div class="map-wrap" id="mapWrap"></div>
+    <a class="maps-link" id="openMapsLink" href="#" target="_blank" rel="noopener">
+      <span class="t-en">Open in Maps ↗</span><span class="t-ur">نقشے میں کھولیں ↗</span><span class="t-ar">افتح في الخرائط ↗</span>
+    </a>
+  </div>
+
+  <div class="card center">
+    <div class="countdown-title t-en">Countdown</div>
+    <div class="countdown-title t-ur">باقی وقت</div>
+    <div class="countdown-title t-ar">العد التنازلي</div>
+    <div class="countdown">
+      <div class="box"><div class="num" id="cdDays">0</div><div class="lbl t-en">Days</div><div class="lbl t-ur">دن</div><div class="lbl t-ar">أيام</div></div>
+      <div class="box"><div class="num" id="cdHours">0</div><div class="lbl t-en">Hours</div><div class="lbl t-ur">گھنٹے</div><div class="lbl t-ar">ساعات</div></div>
+      <div class="box"><div class="num" id="cdMin">0</div><div class="lbl t-en">Minutes</div><div class="lbl t-ur">منٹ</div><div class="lbl t-ar">دقائق</div></div>
+      <div class="box"><div class="num" id="cdSec">0</div><div class="lbl t-en">Seconds</div><div class="lbl t-ur">سیکنڈ</div><div class="lbl t-ar">ثواني</div></div>
+    </div>
+  </div>
+
+  <div class="card center compliments">
+    <div class="eyebrow t-en" style="margin-top:0;">With Best Compliments From :</div>
+    <div class="eyebrow t-ur" style="margin-top:0;">نیک تمناؤں کے ساتھ:</div>
+    <div class="eyebrow t-ar" style="margin-top:0;">مع أطيب التمنيات من:</div>
+    <div class="who edit" data-key="compliments" data-en="Relatives &amp; Friends" data-ur="رشتہ دار اور دوست" data-ar="الأقارب والأصدقاء">Relatives &amp; Friends</div>
+
+    <button class="close-btn" onclick="closeInvite()">
+      <span class="t-en">Close Invitation</span><span class="t-ur">دعوت بند کریں</span><span class="t-ar">إغلاق الدعوة</span>
+    </button>
+  </div>
+</div>
+
+<audio id="bgm" loop></audio>
+
+<div class="music-dock" id="musicDock">
+  <button class="play" id="playBtn" onclick="toggleMusic()">▶</button>
+  <div>
+    <div class="lbl t-en">Celebration Music</div>
+    <div class="lbl t-ur">تقریب کی موسیقی</div>
+    <div class="lbl t-ar">موسيقى الاحتفال</div>
+    <div class="sub edit" data-key="musicCaption" data-en="Islamic-inspired ambient" data-ur="اسلامی طرز کی موسیقی" data-ar="أجواء إسلامية">Islamic-inspired ambient</div>
+  </div>
+</div>
+
+<!-- ============ OWNER FLOATING CONTROLS ============ -->
+<div class="fabs">
+  <button class="fab secondary" onclick="openSettings()" title="Settings">⚙</button>
+  <button class="fab" id="editFab" onclick="toggleEdit()" title="Edit text">✎</button>
+</div>
+
+<div class="overlay" id="overlay" onclick="closeSettings()"></div>
+<div id="settings">
+  <button class="close-x" onclick="closeSettings()">✕</button>
+  <h3>Event details</h3>
+  <label>Walima date &amp; time</label>
+  <input type="datetime-local" id="inpEventDate">
+  <div class="settings-hint">Drives the countdown timer above.</div>
+
+  <div class="check">
+    <input type="checkbox" id="inpShowCouple2">
+    <label style="margin:0;">Show a second couple (for a joint Walima)</label>
+  </div>
+
+  <h3>Venue &amp; map</h3>
+  <label>Venue name</label>
+  <input type="text" id="inpVenueNameSetting" placeholder="e.g. Vintage Palace Function Hall">
+  <label>Full address</label>
+  <input type="text" id="inpVenueAddrSetting" placeholder="e.g. Near Tipu Sultan College, Ring Road, Gulbarga">
+  <div class="settings-hint">The map and "Open in Maps" link are built automatically from this address — no need to paste embed code.</div>
+
+  <h3>Music</h3>
+  <label>Background music link (direct MP3/WAV URL)</label>
+  <input type="text" id="inpMusicUrl" placeholder="https://example.com/music.mp3">
+  <div class="settings-hint">Or place a file named "music.mp3" next to this HTML file and leave this blank.</div>
+
+  <div class="row-btns">
+    <button class="save" onclick="saveSettings()">Save changes</button>
+    <button class="reset" onclick="resetAll()">Reset to default</button>
+  </div>
+
+  <h3>Guest link</h3>
+  <div class="settings-hint">Once everything is final, create a link. Anyone who opens it sees this exact finished invitation, view-only — they can forward it to as many people as they like. Reuse this same page for other customers by generating a new link each time.</div>
+  <button class="save" style="margin-top:12px; width:100%;" onclick="generateGuestLink()">Create shareable link</button>
+  <div id="linkResultBox" style="display:none; margin-top:14px;">
+    <label>Short link</label>
+    <input type="text" id="shortLinkOut" readonly>
+    <button class="pill-btn" style="margin-top:8px;" onclick="copyField('shortLinkOut')">Copy short link</button>
+    <label style="margin-top:14px;">Full link (fallback)</label>
+    <input type="text" id="longLinkOut" readonly>
+    <button class="pill-btn" style="margin-top:8px;" onclick="copyField('longLinkOut')">Copy full link</button>
+    <div class="settings-hint" id="shortenStatus" style="margin-top:8px;"></div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = 'valimaInviteData_v2';
+let currentLang = 'en';
+
+/* ---------------- Owner lock ----------------
+   Change this PIN before sharing/hosting for a client. */
+const OWNER_PIN = "2026";
+function isOwnerUnlocked(){ return sessionStorage.getItem('valimaOwnerUnlocked') === 'yes'; }
+function requestOwnerAccess(){
+  if(isOwnerUnlocked()) return true;
+  const entered = prompt('Enter owner PIN to edit this invitation:');
+  if(entered === null) return false;
+  if(entered === OWNER_PIN){ sessionStorage.setItem('valimaOwnerUnlocked','yes'); return true; }
+  alert('Incorrect PIN. Only the invitation owner can make changes.');
+  return false;
+}
+
+function collectDefaults(){
+  const data = {};
+  document.querySelectorAll('.edit[data-key]').forEach(el=>{
+    data[el.dataset.key] = { en: el.dataset.en||'', ur: el.dataset.ur||'', ar: el.dataset.ar||'' };
+  });
+  return data;
+}
+let textData = collectDefaults();
+let settings = { eventDate:'2026-08-30T20:00', venueName:'', venueAddr:'', musicUrl:'', showCouple2:true };
+
+let openedFromGuestLink = false;
+function loadFromHash(){
+  const m = location.hash.match(/i=([^&]+)/);
+  if(!m) return false;
+  try{
+    const json = LZString.decompressFromEncodedURIComponent(decodeURIComponent(m[1]));
+    const parsed = JSON.parse(json);
+    if(parsed.textData) textData = Object.assign(textData, parsed.textData);
+    if(parsed.settings) settings = Object.assign(settings, parsed.settings);
+    openedFromGuestLink = true;
+    document.body.classList.add('guest-view');
+    return true;
+  }catch(e){ return false; }
+}
+function loadSaved(){
+  if(loadFromHash()) return;
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) return;
+    const parsed = JSON.parse(raw);
+    if(parsed.textData) textData = Object.assign(textData, parsed.textData);
+    if(parsed.settings) settings = Object.assign(settings, parsed.settings);
+  }catch(e){}
+}
+
+function applyTextData(){
+  document.querySelectorAll('.edit[data-key]').forEach(el=>{
+    const d = textData[el.dataset.key];
+    if(!d) return;
+    el.dataset.en = d.en; el.dataset.ur = d.ur; el.dataset.ar = d.ar;
+    const val = currentLang==='ur' ? (d.ur||d.en) : currentLang==='ar' ? (d.ar||d.en) : d.en;
+    el.textContent = val;
+  });
+}
+function syncVisibleEditsIntoData(){
+  document.querySelectorAll('.edit[data-key]').forEach(el=>{
+    const key = el.dataset.key;
+    if(!textData[key]) textData[key] = {en:'',ur:'',ar:''};
+    textData[key][currentLang] = el.textContent.trim();
+    el.dataset.en = textData[key].en; el.dataset.ur = textData[key].ur; el.dataset.ar = textData[key].ar;
+  });
+}
+
+function setLang(lang){
+  syncVisibleEditsIntoData();
+  currentLang = lang;
+  document.body.classList.remove('lang-en','lang-ur','lang-ar');
+  document.body.classList.add('lang-'+lang);
+  ['En','Ur','Ar'].forEach(l=> document.getElementById('btn'+l).classList.toggle('active', l.toLowerCase()===lang));
+  applyTextData();
+}
+
+function toggleEdit(){
+  if(!document.body.classList.contains('editing') && !requestOwnerAccess()) return;
+  const editing = document.body.classList.toggle('editing');
+  document.querySelectorAll('.edit').forEach(el=> el.contentEditable = editing);
+  document.getElementById('editFab').textContent = editing ? '✓' : '✎';
+  if(!editing){ syncVisibleEditsIntoData(); persist(); }
+}
+
+function openInvite(){
+  document.getElementById('cover').classList.add('hidden');
+  document.getElementById('invitation').classList.add('show');
+  document.getElementById('musicDock').classList.add('show');
+  const bgm = document.getElementById('bgm');
+  if(bgm.src){ bgm.play().then(()=>updatePlayIcon(true)).catch(()=>{}); }
+}
+function closeInvite(){
+  document.getElementById('cover').classList.remove('hidden');
+  document.getElementById('invitation').classList.remove('show');
+  document.getElementById('musicDock').classList.remove('show');
+  window.scrollTo(0,0);
+}
+
+let cdTimer;
+function startCountdown(){
+  clearInterval(cdTimer);
+  const target = new Date(settings.eventDate).getTime();
+  function tick(){
+    let diff = Math.max(0, target - Date.now());
+    document.getElementById('cdDays').textContent = Math.floor(diff/86400000);
+    document.getElementById('cdHours').textContent = Math.floor(diff/3600000)%24;
+    document.getElementById('cdMin').textContent = Math.floor(diff/60000)%60;
+    document.getElementById('cdSec').textContent = Math.floor(diff/1000)%60;
+  }
+  tick(); cdTimer = setInterval(tick,1000);
+}
+
+function renderMap(){
+  const wrap = document.getElementById('mapWrap');
+  const addr = [settings.venueName, settings.venueAddr].filter(Boolean).join(', ') ||
+               [document.querySelector('[data-key=venueName]')?.dataset.en, document.querySelector('[data-key=venueAddr]')?.dataset.en].filter(Boolean).join(', ');
+  if(addr){
+    const q = encodeURIComponent(addr);
+    wrap.innerHTML = `<iframe src="https://www.google.com/maps?q=${q}&output=embed" loading="lazy" allowfullscreen></iframe>`;
+    document.getElementById('openMapsLink').href = `https://www.google.com/maps/search/?api=1&query=${q}`;
+  } else {
+    wrap.innerHTML = `<div class="map-placeholder">
+      <span class="t-en">Add the venue address in Settings to show the map here.</span>
+      <span class="t-ur">مقام کا نقشہ دکھانے کے لیے سیٹنگز میں پتہ شامل کریں۔</span>
+      <span class="t-ar">أضف عنوان المكان في الإعدادات لعرض الخريطة هنا.</span>
+    </div>`;
+    document.getElementById('openMapsLink').href = '#';
+  }
+}
+
+function renderMusic(){
+  const bgm = document.getElementById('bgm');
+  bgm.src = settings.musicUrl && settings.musicUrl.trim() ? settings.musicUrl.trim() : 'music.mp3';
+}
+function toggleMusic(){
+  const bgm = document.getElementById('bgm');
+  if(bgm.paused){ bgm.play().then(()=>updatePlayIcon(true)).catch(()=>alert('Add a music link in Settings first, or place music.mp3 next to this file.')); }
+  else { bgm.pause(); updatePlayIcon(false); }
+}
+function updatePlayIcon(playing){ document.getElementById('playBtn').textContent = playing ? '❚❚' : '▶'; }
+
+function applyCouple2Visibility(){
+  const show = !!settings.showCouple2;
+  document.getElementById('coupleBlock2').style.display = show ? '' : 'none';
+  document.getElementById('coupleSep').style.display = show ? '' : 'none';
+  document.getElementById('previewCouple2').style.display = show ? '' : 'none';
+}
+
+function applySettingsToUI(){
+  document.getElementById('inpEventDate').value = settings.eventDate;
+  document.getElementById('inpVenueNameSetting').value = settings.venueName || '';
+  document.getElementById('inpVenueAddrSetting').value = settings.venueAddr || '';
+  document.getElementById('inpMusicUrl').value = settings.musicUrl || '';
+  document.getElementById('inpShowCouple2').checked = settings.showCouple2 !== false;
+  applyCouple2Visibility();
+  renderMap(); renderMusic(); startCountdown();
+}
+
+function openSettings(){
+  if(!requestOwnerAccess()) return;
+  document.getElementById('settings').classList.add('open');
+  document.getElementById('overlay').classList.add('open');
+}
+function closeSettings(){
+  document.getElementById('settings').classList.remove('open');
+  document.getElementById('overlay').classList.remove('open');
+}
+function saveSettings(){
+  settings.eventDate = document.getElementById('inpEventDate').value || settings.eventDate;
+  settings.venueName = document.getElementById('inpVenueNameSetting').value.trim();
+  settings.venueAddr = document.getElementById('inpVenueAddrSetting').value.trim();
+  settings.musicUrl = document.getElementById('inpMusicUrl').value.trim();
+  settings.showCouple2 = document.getElementById('inpShowCouple2').checked;
+  applyCouple2Visibility();
+  renderMap(); renderMusic(); startCountdown();
+  persist();
+  closeSettings();
+}
+function resetAll(){
+  if(!confirm('Reset all text, date, venue and music back to the original template?')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  location.hash = '';
+  location.reload();
+}
+function persist(){ localStorage.setItem(STORAGE_KEY, JSON.stringify({textData, settings})); }
+
+function generateGuestLink(){
+  syncVisibleEditsIntoData();
+  const payload = JSON.stringify({textData, settings});
+  const compressed = LZString.compressToEncodedURIComponent(payload);
+  const longUrl = location.origin + location.pathname + '#i=' + compressed;
+  document.getElementById('linkResultBox').style.display = 'block';
+  document.getElementById('longLinkOut').value = longUrl;
+  document.getElementById('shortLinkOut').value = longUrl;
+  document.getElementById('shortenStatus').textContent = 'Shortening…';
+  fetch('https://is.gd/create.php?format=simple&url=' + encodeURIComponent(longUrl))
+    .then(r=>r.text())
+    .then(short=>{
+      if(short && short.startsWith('http')){
+        document.getElementById('shortLinkOut').value = short.trim();
+        document.getElementById('shortenStatus').textContent = 'Done — this short link is ready to send.';
+      } else {
+        document.getElementById('shortenStatus').textContent = 'Auto-shorten unavailable — copy the full link below, or shorten it at tinyurl.com.';
+      }
+    })
+    .catch(()=>{ document.getElementById('shortenStatus').textContent = 'Auto-shorten unavailable — copy the full link below, or shorten it at tinyurl.com.'; });
+}
+function copyField(id){
+  const el = document.getElementById(id);
+  el.select(); el.setSelectionRange(0,99999);
+  navigator.clipboard && navigator.clipboard.writeText(el.value).catch(()=>{});
+  try{ document.execCommand('copy'); }catch(e){}
+  alert('Copied!');
+}
+
+/* ---------------- init ---------------- */
+loadSaved();
+applyTextData();
+applySettingsToUI();
+</script>
+</body>
+</html>
